@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using static System.ComponentModel.Design.ObjectSelectorEditor;
 
 namespace Pinga
 {
@@ -10,9 +12,6 @@ namespace Pinga
         // Graphics
         private Graphics? graphDrawingArea;
         private Bitmap? bmpDrawingArea;
-
-        //public string? Nfsdf { get; set; }
-
 
         Font fontVerdana = new("Verdana", 7.0f);
         Color currCol = ColorTranslator.FromHtml("#FFFFFF");
@@ -171,6 +170,29 @@ namespace Pinga
         private void MainForm_Paint(object sender, PaintEventArgs e)
         {
             e.Graphics.DrawImage(bmpDrawingArea, 5, 5);
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+
+            if (colorDialog1.ShowDialog() == DialogResult.OK)
+            {
+                string code = (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString("X6");
+                lblSelectedColour.Text = code;
+            }
+
+        }
+
+        private void listView1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int selectid = -1;
+
+            if (listView1.SelectedItems.Count > 0)
+            {
+                selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+            }
+            lblSelectedID.Text = selectid.ToString();
+            Log(selectid.ToString());
         }
     }
 }

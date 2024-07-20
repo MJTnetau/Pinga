@@ -29,13 +29,23 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            ListViewItem listViewItem1 = new ListViewItem(new string[] { "Google", "google.com", "FF0000", "yyyyyyyy" }, -1, Color.FromArgb(192, 0, 0), Color.Empty, null);
+            ListViewItem listViewItem2 = new ListViewItem(new string[] { "Router", "10.1.1.1", "F0F0F0" }, -1, Color.FromArgb(123, 64, 125), Color.Empty, null);
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             button1 = new Button();
             panel1 = new Panel();
+            lblSelectedColour = new Label();
+            lblSelectedID = new Label();
+            button2 = new Button();
+            listView1 = new ListView();
+            colTarget = new ColumnHeader();
+            colHost = new ColumnHeader();
+            colColour = new ColumnHeader();
             txtLog = new TextBox();
             notifyIcon1 = new NotifyIcon(components);
             contextMenuStrip1 = new ContextMenuStrip(components);
             exitToolStripMenuItem = new ToolStripMenuItem();
+            colorDialog1 = new ColorDialog();
             panel1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
             SuspendLayout();
@@ -54,12 +64,77 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(64, 64, 64);
+            panel1.BorderStyle = BorderStyle.Fixed3D;
+            panel1.Controls.Add(lblSelectedColour);
+            panel1.Controls.Add(lblSelectedID);
+            panel1.Controls.Add(button2);
+            panel1.Controls.Add(listView1);
             panel1.Controls.Add(txtLog);
             panel1.Dock = DockStyle.Right;
-            panel1.Location = new Point(837, 0);
+            panel1.Location = new Point(785, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(241, 532);
+            panel1.Size = new Size(293, 532);
             panel1.TabIndex = 1;
+            // 
+            // lblSelectedColour
+            // 
+            lblSelectedColour.AutoSize = true;
+            lblSelectedColour.Location = new Point(15, 254);
+            lblSelectedColour.Name = "lblSelectedColour";
+            lblSelectedColour.Size = new Size(37, 15);
+            lblSelectedColour.TabIndex = 5;
+            lblSelectedColour.Text = "------";
+            // 
+            // lblSelectedID
+            // 
+            lblSelectedID.AutoSize = true;
+            lblSelectedID.Location = new Point(14, 227);
+            lblSelectedID.Name = "lblSelectedID";
+            lblSelectedID.Size = new Size(12, 15);
+            lblSelectedID.TabIndex = 4;
+            lblSelectedID.Text = "-";
+            // 
+            // button2
+            // 
+            button2.ForeColor = Color.Black;
+            button2.Location = new Point(15, 295);
+            button2.Name = "button2";
+            button2.Size = new Size(75, 23);
+            button2.TabIndex = 3;
+            button2.Text = "colours";
+            button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click;
+            // 
+            // listView1
+            // 
+            listView1.BorderStyle = BorderStyle.None;
+            listView1.Columns.AddRange(new ColumnHeader[] { colTarget, colHost, colColour });
+            listView1.FullRowSelect = true;
+            listView1.GridLines = true;
+            listView1.Items.AddRange(new ListViewItem[] { listViewItem1, listViewItem2 });
+            listView1.Location = new Point(12, 10);
+            listView1.MultiSelect = false;
+            listView1.Name = "listView1";
+            listView1.Size = new Size(267, 200);
+            listView1.TabIndex = 2;
+            listView1.UseCompatibleStateImageBehavior = false;
+            listView1.View = View.Details;
+            listView1.SelectedIndexChanged += listView1_SelectedIndexChanged;
+            // 
+            // colTarget
+            // 
+            colTarget.Text = "Target";
+            colTarget.Width = 80;
+            // 
+            // colHost
+            // 
+            colHost.Text = "Host / IP";
+            colHost.Width = 120;
+            // 
+            // colColour
+            // 
+            colColour.Text = "Colour";
+            colColour.Width = 50;
             // 
             // txtLog
             // 
@@ -67,10 +142,10 @@
             txtLog.BorderStyle = BorderStyle.None;
             txtLog.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtLog.ForeColor = Color.White;
-            txtLog.Location = new Point(12, 120);
+            txtLog.Location = new Point(12, 339);
             txtLog.Multiline = true;
             txtLog.Name = "txtLog";
-            txtLog.Size = new Size(217, 400);
+            txtLog.Size = new Size(267, 181);
             txtLog.TabIndex = 0;
             // 
             // notifyIcon1
@@ -98,6 +173,11 @@
             exitToolStripMenuItem.Size = new Size(68, 22);
             exitToolStripMenuItem.Text = "Exit";
             exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
+            // 
+            // colorDialog1
+            // 
+            colorDialog1.AnyColor = true;
+            colorDialog1.FullOpen = true;
             // 
             // MainForm
             // 
@@ -131,5 +211,13 @@
         private NotifyIcon notifyIcon1;
         private ContextMenuStrip contextMenuStrip1;
         private ToolStripMenuItem exitToolStripMenuItem;
+        private ListView listView1;
+        private ColumnHeader colHost;
+        private ColumnHeader colColour;
+        private ColumnHeader colTarget;
+        private Button button2;
+        private ColorDialog colorDialog1;
+        private Label lblSelectedID;
+        private Label lblSelectedColour;
     }
 }
