@@ -35,8 +35,6 @@
             txtLog = new TextBox();
             notifyIcon1 = new NotifyIcon(components);
             contextMenuStrip1 = new ContextMenuStrip(components);
-            toolStripSeparator2 = new ToolStripSeparator();
-            restoreToolStripMenuItem = new ToolStripMenuItem();
             exitToolStripMenuItem = new ToolStripMenuItem();
             panel1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
@@ -58,18 +56,21 @@
             panel1.BackColor = Color.FromArgb(64, 64, 64);
             panel1.Controls.Add(txtLog);
             panel1.Dock = DockStyle.Right;
-            panel1.Location = new Point(881, 0);
+            panel1.Location = new Point(837, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(197, 532);
+            panel1.Size = new Size(241, 532);
             panel1.TabIndex = 1;
             // 
             // txtLog
             // 
-            txtLog.BackColor = Color.FromArgb(64, 64, 64);
+            txtLog.BackColor = Color.FromArgb(48, 48, 48);
+            txtLog.BorderStyle = BorderStyle.None;
+            txtLog.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtLog.ForeColor = Color.White;
             txtLog.Location = new Point(12, 120);
             txtLog.Multiline = true;
             txtLog.Name = "txtLog";
-            txtLog.Size = new Size(173, 400);
+            txtLog.Size = new Size(217, 400);
             txtLog.TabIndex = 0;
             // 
             // notifyIcon1
@@ -80,32 +81,21 @@
             notifyIcon1.Text = "notifyIcon1";
             notifyIcon1.Visible = true;
             notifyIcon1.MouseClick += notifyIcon1_MouseClick;
+            notifyIcon1.MouseDoubleClick += notifyIcon1_MouseDoubleClick;
             // 
             // contextMenuStrip1
             // 
-            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { toolStripSeparator2, restoreToolStripMenuItem, exitToolStripMenuItem });
+            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { exitToolStripMenuItem });
             contextMenuStrip1.Name = "contextMenuStrip1";
             contextMenuStrip1.RenderMode = ToolStripRenderMode.Professional;
             contextMenuStrip1.ShowImageMargin = false;
-            contextMenuStrip1.Size = new Size(89, 54);
+            contextMenuStrip1.Size = new Size(69, 26);
             contextMenuStrip1.Text = "test";
-            // 
-            // toolStripSeparator2
-            // 
-            toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(85, 6);
-            // 
-            // restoreToolStripMenuItem
-            // 
-            restoreToolStripMenuItem.Name = "restoreToolStripMenuItem";
-            restoreToolStripMenuItem.Size = new Size(88, 22);
-            restoreToolStripMenuItem.Text = "Restore";
-            restoreToolStripMenuItem.Click += restoreToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            exitToolStripMenuItem.Size = new Size(88, 22);
+            exitToolStripMenuItem.Size = new Size(68, 22);
             exitToolStripMenuItem.Text = "Exit";
             exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
             // 
@@ -123,6 +113,10 @@
             Text = "Pinga";
             FormClosing += MainForm_FormClosing;
             Load += MainForm_Load;
+            ResizeBegin += MainForm_ResizeBegin;
+            ResizeEnd += MainForm_ResizeEnd;
+            Paint += MainForm_Paint;
+            Resize += MainForm_Resize;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             contextMenuStrip1.ResumeLayout(false);
@@ -136,8 +130,6 @@
         private TextBox txtLog;
         private NotifyIcon notifyIcon1;
         private ContextMenuStrip contextMenuStrip1;
-        private ToolStripMenuItem restoreToolStripMenuItem;
         private ToolStripMenuItem exitToolStripMenuItem;
-        private ToolStripSeparator toolStripSeparator2;
     }
 }

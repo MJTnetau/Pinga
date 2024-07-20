@@ -1,34 +1,147 @@
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace Pinga
 {
     public partial class MainForm : Form
     {
+
+
+        // Graphics
+        private Graphics? graphDrawingArea;
+        private Bitmap? bmpDrawingArea;
+
+        //public string? Nfsdf { get; set; }
+
+
+        Font fontVerdana = new("Verdana", 7.0f);
+        Color currCol = ColorTranslator.FromHtml("#FFFFFF");
+        Pen currPen;
+        SolidBrush currBrush;
+
+
+        // entry point
         public MainForm()
         {
             InitializeComponent();
+            Log("MJT - Pinga Application");
         }
 
 
         private void MainForm_Load(object sender, EventArgs e)
         {
             Log("main form load");
+
+            // do some init stuff
+            InitTargets();
+            InitGraph();
+
+            // start looping
+
+            // at least call it once
+            OnLoop();
+        }
+
+        private void InitTargets()
+        {
+            Log("Initialising target IP's");
+        }
+
+        private void InitGraph()
+        {
+            Log("Initialising graph area");
+
+            //Setup the graphics area
+            bmpDrawingArea = new Bitmap(800, 600);
+            graphDrawingArea = Graphics.FromImage(bmpDrawingArea);
+
+            // For Pretty mode
+            graphDrawingArea.SmoothingMode = SmoothingMode.AntiAlias;
+            graphDrawingArea.Clear(Color.Black);
+        }
+
+
+        private void OnLoop()
+        {
+            // draw graph
+            DrawGraphs();
+            this.Invalidate();
+        }
+
+        private void DrawGraphs()
+        {
+            Log("inside DrawGraphs");
+
+            graphDrawingArea.Clear(Color.Black);
+
+
+            currCol = ColorTranslator.FromHtml("#FF0000");
+
+            currPen = new Pen(currCol, 1.5f);
+            currBrush = new SolidBrush(currCol);
+
+            graphDrawingArea.DrawLine(currPen, 0, 0, 100, 100);
         }
 
 
 
-        private void Log(string msg)
+
+
+        // form buttons
+        private void button1_Click(object sender, EventArgs e)
         {
-            txtLog.AppendText(msg);
+            panel1.Visible = !panel1.Visible;
+        }
+
+
+
+
+
+        // handlers
+        #region context menu handlers
+
+        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
+        #endregion
+
+        #region icon handlers
+        private void notifyIcon1_MouseDoubleClick(object sender, MouseEventArgs e)
+        {
+            Show();
+            this.WindowState = FormWindowState.Normal;
         }
 
         private void notifyIcon1_MouseClick(object sender, MouseEventArgs e)
         {
-            Show();
-            this.WindowState = FormWindowState.Normal;
+            //Show();
+            //this.WindowState = FormWindowState.Normal;
             //notifyIcon1.Visible = false;
         }
+        #endregion
 
+        #region resize handlers
+
+        private void MainForm_ResizeBegin(object sender, EventArgs e)
+        {
+            Log("ResizeBegin");
+        }
+
+        private void MainForm_ResizeEnd(object sender, EventArgs e)
+        {
+            Log("ResizeEnd");
+        }
+
+        private void MainForm_Resize(object sender, EventArgs e)
+        {
+            Log("Resize");
+        }
+
+        #endregion
+
+        #region form handlers
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (e.CloseReason == CloseReason.UserClosing)
@@ -39,10 +152,25 @@ namespace Pinga
             }
         }
 
+        #endregion
 
-        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        // utility
+        #region logging
+
+        private void Log(string msg)
         {
-            Application.Exit();
+            // can write logs to a file here
+
+            // else log to screen textfield
+            txtLog.AppendText(msg + "\r\n");
+        }
+
+        #endregion
+
+
+        private void MainForm_Paint(object sender, PaintEventArgs e)
+        {
+            e.Graphics.DrawImage(bmpDrawingArea, 5, 5);
         }
     }
 }
