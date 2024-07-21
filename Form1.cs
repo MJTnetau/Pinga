@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
@@ -7,7 +7,8 @@ namespace Pinga
 {
     public partial class MainForm : Form
     {
-
+        // alt 987
+        public string sq = "█";
 
         // Graphics
         private Graphics? graphDrawingArea;
@@ -178,7 +179,11 @@ namespace Pinga
             if (colorDialog1.ShowDialog() == DialogResult.OK)
             {
                 string code = (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString("X6");
-                lblSelectedColour.Text = code;
+                lblColourPicked.Text = code;                
+                Log("ToArgb().ToString() >> " + colorDialog1.Color.ToArgb().ToString());
+                Log("& 0x00FFFFFF        >> " + (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString());
+                Log(".ToString(\"X6\")     >> " + code);
+
             }
 
         }
