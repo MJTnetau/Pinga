@@ -7,8 +7,6 @@ namespace Pinga
 {
     public partial class MainForm : Form
     {
-        // alt 987
-        public string sq = "█";
 
         // Graphics
         private Graphics? graphDrawingArea;
@@ -195,8 +193,23 @@ namespace Pinga
             if (listView1.SelectedItems.Count > 0)
             {
                 selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+
+                txtColour.Text = listView1.Items[selectid].SubItems[2].Text;
+                btnColour.BackColor = ColorTranslator.FromHtml("#"+ listView1.Items[selectid].SubItems[2].Text);
+                txtName.Text = listView1.Items[selectid].Text;
+                txtHost.Text = listView1.Items[selectid].SubItems[1].Text;
+                lblSelectedID.Text = selectid.ToString();
+
             }
-            lblSelectedID.Text = selectid.ToString();
+            else
+            {
+                btnColour.BackColor = ColorTranslator.FromHtml("#000000");
+                lblSelectedID.Text = "";
+                txtColour.Text = "";
+                txtName.Text = "";
+                txtHost.Text = "";
+            }
+            
             Log(selectid.ToString());
         }
     }

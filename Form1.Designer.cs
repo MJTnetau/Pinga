@@ -29,15 +29,15 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            ListViewItem listViewItem1 = new ListViewItem(new string[] { "Google", "google.com" }, -1, Color.FromArgb(192, 0, 0), Color.Empty, null);
-            ListViewItem listViewItem2 = new ListViewItem(new string[] { "Router", "10.1.1.1" }, -1, Color.FromArgb(123, 64, 125), Color.Empty, null);
-            ListViewItem listViewItem3 = new ListViewItem(new string[] { "Cisco", "cisco.com" }, -1);
-            ListViewItem listViewItem4 = new ListViewItem(new string[] { "PUBG", "ec2-13-239-35-240.ap-southeast-2.compute.amazonaws.com" }, -1);
-            ListViewItem listViewItem5 = new ListViewItem(new string[] { "BBC news", "bbc.co.uk" }, -1);
-            ListViewItem listViewItem6 = new ListViewItem(new string[] { "Localhost 127", "127.0.0.1" }, -1);
-            ListViewItem listViewItem7 = new ListViewItem(new string[] { "localhost", "localhost" }, -1);
-            ListViewItem listViewItem8 = new ListViewItem(new string[] { "sprint ipv6", "2600::" }, -1);
-            ListViewItem listViewItem9 = new ListViewItem(new string[] { "Google DNS v6", "2001:4860:4860::8844" }, -1, Color.FromArgb(128, 255, 128), Color.Empty, null);
+            ListViewItem listViewItem1 = new ListViewItem(new string[] { "Google", "google.com", "CC00CC" }, -1, Color.Empty, Color.Empty, null);
+            ListViewItem listViewItem2 = new ListViewItem(new string[] { "Router", "10.1.1.1", "FF33AA" }, -1, Color.Empty, Color.Empty, null);
+            ListViewItem listViewItem3 = new ListViewItem(new string[] { "Cisco", "cisco.com", "44FF22" }, -1);
+            ListViewItem listViewItem4 = new ListViewItem(new string[] { "PUBG", "ec2-13-239-35-240.ap-southeast-2.compute.amazonaws.com", "DD6611" }, -1);
+            ListViewItem listViewItem5 = new ListViewItem(new string[] { "BBC news", "bbc.co.uk", "C4C4C4" }, -1);
+            ListViewItem listViewItem6 = new ListViewItem(new string[] { "Localhost 127", "127.0.0.1", "FFCC11" }, -1);
+            ListViewItem listViewItem7 = new ListViewItem(new string[] { "localhost", "localhost", "4532CC" }, -1);
+            ListViewItem listViewItem8 = new ListViewItem(new string[] { "sprint ipv6", "2600::", "AAAAAA" }, -1);
+            ListViewItem listViewItem9 = new ListViewItem(new string[] { "Google DNS v6", "2001:4860:4860::8844", "FFDDDD" }, -1, Color.Empty, Color.Empty, null);
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             button1 = new Button();
             panel1 = new Panel();
@@ -107,7 +107,7 @@
             // 
             txtColour.BackColor = Color.Gray;
             txtColour.BorderStyle = BorderStyle.None;
-            txtColour.Location = new Point(92, 263);
+            txtColour.Location = new Point(76, 240);
             txtColour.Name = "txtColour";
             txtColour.Size = new Size(131, 16);
             txtColour.TabIndex = 16;
@@ -116,24 +116,24 @@
             // 
             txtHost.BackColor = Color.Gray;
             txtHost.BorderStyle = BorderStyle.None;
-            txtHost.Location = new Point(68, 307);
+            txtHost.Location = new Point(52, 284);
             txtHost.Name = "txtHost";
-            txtHost.Size = new Size(155, 16);
+            txtHost.Size = new Size(285, 16);
             txtHost.TabIndex = 15;
             // 
             // txtName
             // 
             txtName.BackColor = Color.Gray;
             txtName.BorderStyle = BorderStyle.None;
-            txtName.Location = new Point(68, 285);
+            txtName.Location = new Point(52, 262);
             txtName.Name = "txtName";
-            txtName.Size = new Size(155, 16);
+            txtName.Size = new Size(285, 16);
             txtName.TabIndex = 14;
             // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(30, 307);
+            label4.Location = new Point(14, 284);
             label4.Name = "label4";
             label4.Size = new Size(32, 15);
             label4.TabIndex = 13;
@@ -142,7 +142,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(23, 285);
+            label3.Location = new Point(7, 262);
             label3.Name = "label3";
             label3.Size = new Size(39, 15);
             label3.TabIndex = 12;
@@ -153,7 +153,7 @@
             btnColour.BackColor = Color.FromArgb(0, 192, 0);
             btnColour.FlatStyle = FlatStyle.Flat;
             btnColour.ForeColor = Color.Black;
-            btnColour.Location = new Point(68, 262);
+            btnColour.Location = new Point(52, 239);
             btnColour.Name = "btnColour";
             btnColour.Size = new Size(18, 17);
             btnColour.TabIndex = 11;
@@ -164,7 +164,7 @@
             button4.BackColor = Color.Silver;
             button4.FlatStyle = FlatStyle.Flat;
             button4.ForeColor = Color.Black;
-            button4.Location = new Point(274, 215);
+            button4.Location = new Point(64, 319);
             button4.Name = "button4";
             button4.Size = new Size(63, 26);
             button4.TabIndex = 10;
@@ -176,7 +176,7 @@
             button3.BackColor = Color.Silver;
             button3.FlatStyle = FlatStyle.Flat;
             button3.ForeColor = Color.Black;
-            button3.Location = new Point(275, 249);
+            button3.Location = new Point(156, 319);
             button3.Name = "button3";
             button3.Size = new Size(63, 26);
             button3.TabIndex = 9;
@@ -186,7 +186,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(44, 242);
+            label2.Location = new Point(28, 219);
             label2.Name = "label2";
             label2.Size = new Size(18, 15);
             label2.TabIndex = 8;
@@ -195,7 +195,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(19, 264);
+            label1.Location = new Point(3, 241);
             label1.Name = "label1";
             label1.Size = new Size(43, 15);
             label1.TabIndex = 7;
@@ -213,7 +213,7 @@
             // lblSelectedID
             // 
             lblSelectedID.AutoSize = true;
-            lblSelectedID.Location = new Point(68, 242);
+            lblSelectedID.Location = new Point(52, 219);
             lblSelectedID.Name = "lblSelectedID";
             lblSelectedID.Size = new Size(17, 15);
             lblSelectedID.TabIndex = 4;
