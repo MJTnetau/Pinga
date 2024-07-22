@@ -171,20 +171,6 @@ namespace Pinga
             e.Graphics.DrawImage(bmpDrawingArea, 5, 5);
         }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-
-            if (colorDialog1.ShowDialog() == DialogResult.OK)
-            {
-                string code = (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString("X6");
-                lblColourPicked.Text = code;                
-                Log("ToArgb().ToString() >> " + colorDialog1.Color.ToArgb().ToString());
-                Log("& 0x00FFFFFF        >> " + (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString());
-                Log(".ToString(\"X6\")     >> " + code);
-
-            }
-
-        }
 
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -195,7 +181,7 @@ namespace Pinga
                 selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
 
                 txtColour.Text = listView1.Items[selectid].SubItems[2].Text;
-                btnColour.BackColor = ColorTranslator.FromHtml("#"+ listView1.Items[selectid].SubItems[2].Text);
+                btnColour.BackColor = ColorTranslator.FromHtml("#" + listView1.Items[selectid].SubItems[2].Text);
                 txtName.Text = listView1.Items[selectid].Text;
                 txtHost.Text = listView1.Items[selectid].SubItems[1].Text;
                 lblSelectedID.Text = selectid.ToString();
@@ -209,8 +195,26 @@ namespace Pinga
                 txtName.Text = "";
                 txtHost.Text = "";
             }
-            
+
             Log(selectid.ToString());
+        }
+
+        private void btnColour_Click(object sender, EventArgs e)
+        {
+            colorDialog1.Color = btnColour.BackColor;
+
+            if (colorDialog1.ShowDialog() == DialogResult.OK)
+            {
+                string code = (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString("X6");
+                txtColour.Text = code;
+                btnColour.BackColor = ColorTranslator.FromHtml("#" + code);
+
+                Log("ToArgb().ToString() >> " + colorDialog1.Color.ToArgb().ToString());
+                Log("& 0x00FFFFFF        >> " + (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString());
+                Log(".ToString(\"X6\")     >> " + code);
+
+
+            }
         }
     }
 }

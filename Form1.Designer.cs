@@ -51,9 +51,7 @@
             button3 = new Button();
             label2 = new Label();
             label1 = new Label();
-            lblColourPicked = new Label();
             lblSelectedID = new Label();
-            button2 = new Button();
             listView1 = new ListView();
             colTarget = new ColumnHeader();
             colHost = new ColumnHeader();
@@ -91,9 +89,7 @@
             panel1.Controls.Add(button3);
             panel1.Controls.Add(label2);
             panel1.Controls.Add(label1);
-            panel1.Controls.Add(lblColourPicked);
             panel1.Controls.Add(lblSelectedID);
-            panel1.Controls.Add(button2);
             panel1.Controls.Add(listView1);
             panel1.Controls.Add(txtLog);
             panel1.Dock = DockStyle.Right;
@@ -158,6 +154,7 @@
             btnColour.Size = new Size(18, 17);
             btnColour.TabIndex = 11;
             btnColour.UseVisualStyleBackColor = false;
+            btnColour.Click += btnColour_Click;
             // 
             // button4
             // 
@@ -201,15 +198,6 @@
             label1.TabIndex = 7;
             label1.Text = "Colour";
             // 
-            // lblColourPicked
-            // 
-            lblColourPicked.AutoSize = true;
-            lblColourPicked.Location = new Point(291, 330);
-            lblColourPicked.Name = "lblColourPicked";
-            lblColourPicked.Size = new Size(37, 15);
-            lblColourPicked.TabIndex = 6;
-            lblColourPicked.Text = "------";
-            // 
             // lblSelectedID
             // 
             lblSelectedID.AutoSize = true;
@@ -218,17 +206,6 @@
             lblSelectedID.Size = new Size(17, 15);
             lblSelectedID.TabIndex = 4;
             lblSelectedID.Text = "--";
-            // 
-            // button2
-            // 
-            button2.ForeColor = Color.Black;
-            button2.Location = new Point(253, 348);
-            button2.Name = "button2";
-            button2.Size = new Size(75, 23);
-            button2.TabIndex = 3;
-            button2.Text = "colours";
-            button2.UseVisualStyleBackColor = true;
-            button2.Click += button2_Click;
             // 
             // listView1
             // 
@@ -343,10 +320,8 @@
         private ListView listView1;
         private ColumnHeader colHost;
         private ColumnHeader colTarget;
-        private Button button2;
         private ColorDialog colorDialog1;
         private Label lblSelectedID;
-        private Label lblColourPicked;
         private Label label1;
         private Label label2;
         private Button button3;
