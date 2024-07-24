@@ -2,6 +2,7 @@
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Pinga
 {
@@ -43,6 +44,18 @@ namespace Pinga
         private void InitTargets()
         {
             Log("Initialising target IP's");
+            // load from file
+            // otherwise populate with example
+            // set colours in ui list
+            SetListColours();
+        }
+
+        private void SetListColours()
+        {
+            for (int i = 0; i < listView1.Items.Count; i++)
+            {
+                listView1.Items[i].ForeColor = ColorTranslator.FromHtml("#" + listView1.Items[i].SubItems[2].Text);
+            }
         }
 
         private void InitGraph()
@@ -212,9 +225,65 @@ namespace Pinga
                 Log("ToArgb().ToString() >> " + colorDialog1.Color.ToArgb().ToString());
                 Log("& 0x00FFFFFF        >> " + (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString());
                 Log(".ToString(\"X6\")     >> " + code);
-
-
             }
+
+
+
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            SaveAll();
+        }
+
+
+        private void LoadAll()
+        {
+            // Read and show each line from the file.
+            string line = "";
+            using (StreamReader sr = new StreamReader("config.txt"))
+            {
+                while ((line = sr.ReadLine()) != null)
+                {
+                    Console.WriteLine(line);
+                }
+            }
+        }
+
+        private void SaveAll()
+        {
+            using (StreamWriter sw = new StreamWriter("config.txt"))
+            {
+
+                for (int i = 0; i < listView1.Items.Count; i++)
+                {
+                    sw.WriteLine(listView1.Items[i].Text + "," + listView1.Items[i].SubItems[1].Text + "," + listView1.Items[i].SubItems[2].Text);
+                }
+            }
+
+
+        }
+
+        private void btnRemove_Click(object sender, EventArgs e)
+        {
+            int selectid = -1;
+            if (listView1.SelectedItems.Count > 0)
+            {
+                selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+            }
+
+            listView1.Items.RemoveAt(selectid);
+
+            // and also save
+            SaveAll();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            //listView1.Items.Add()
+            string[] row = { "aaa","bbb","ccc" };
+            var lvi = new ListViewItem(row);
+            listView1.Items.Add(lvi);
         }
     }
 }

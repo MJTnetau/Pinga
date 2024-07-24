@@ -47,8 +47,8 @@
             label4 = new Label();
             label3 = new Label();
             btnColour = new Button();
-            button4 = new Button();
-            button3 = new Button();
+            btnSave = new Button();
+            btnRemove = new Button();
             label2 = new Label();
             label1 = new Label();
             lblSelectedID = new Label();
@@ -61,6 +61,7 @@
             exitToolStripMenuItem = new ToolStripMenuItem();
             colorDialog1 = new ColorDialog();
             colColour = new ColumnHeader();
+            btnAdd = new Button();
             panel1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
             SuspendLayout();
@@ -79,14 +80,15 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(64, 64, 64);
+            panel1.Controls.Add(btnAdd);
             panel1.Controls.Add(txtColour);
             panel1.Controls.Add(txtHost);
             panel1.Controls.Add(txtName);
             panel1.Controls.Add(label4);
             panel1.Controls.Add(label3);
             panel1.Controls.Add(btnColour);
-            panel1.Controls.Add(button4);
-            panel1.Controls.Add(button3);
+            panel1.Controls.Add(btnSave);
+            panel1.Controls.Add(btnRemove);
             panel1.Controls.Add(label2);
             panel1.Controls.Add(label1);
             panel1.Controls.Add(lblSelectedID);
@@ -156,29 +158,31 @@
             btnColour.UseVisualStyleBackColor = false;
             btnColour.Click += btnColour_Click;
             // 
-            // button4
+            // btnSave
             // 
-            button4.BackColor = Color.Silver;
-            button4.FlatStyle = FlatStyle.Flat;
-            button4.ForeColor = Color.Black;
-            button4.Location = new Point(64, 319);
-            button4.Name = "button4";
-            button4.Size = new Size(63, 26);
-            button4.TabIndex = 10;
-            button4.Text = "Save";
-            button4.UseVisualStyleBackColor = false;
+            btnSave.BackColor = Color.Silver;
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.ForeColor = Color.Black;
+            btnSave.Location = new Point(283, 208);
+            btnSave.Name = "btnSave";
+            btnSave.Size = new Size(63, 26);
+            btnSave.TabIndex = 10;
+            btnSave.Text = "Save";
+            btnSave.UseVisualStyleBackColor = false;
+            btnSave.Click += btnSave_Click;
             // 
-            // button3
+            // btnRemove
             // 
-            button3.BackColor = Color.Silver;
-            button3.FlatStyle = FlatStyle.Flat;
-            button3.ForeColor = Color.Black;
-            button3.Location = new Point(156, 319);
-            button3.Name = "button3";
-            button3.Size = new Size(63, 26);
-            button3.TabIndex = 9;
-            button3.Text = "Remove";
-            button3.UseVisualStyleBackColor = false;
+            btnRemove.BackColor = Color.Silver;
+            btnRemove.FlatStyle = FlatStyle.Flat;
+            btnRemove.ForeColor = Color.Black;
+            btnRemove.Location = new Point(107, 327);
+            btnRemove.Name = "btnRemove";
+            btnRemove.Size = new Size(63, 26);
+            btnRemove.TabIndex = 9;
+            btnRemove.Text = "Remove";
+            btnRemove.UseVisualStyleBackColor = false;
+            btnRemove.Click += btnRemove_Click;
             // 
             // label2
             // 
@@ -285,6 +289,19 @@
             colColour.Text = "";
             colColour.Width = 100;
             // 
+            // btnAdd
+            // 
+            btnAdd.BackColor = Color.Silver;
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.ForeColor = Color.Black;
+            btnAdd.Location = new Point(38, 327);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Size = new Size(63, 26);
+            btnAdd.TabIndex = 17;
+            btnAdd.Text = "Add";
+            btnAdd.UseVisualStyleBackColor = false;
+            btnAdd.Click += btnAdd_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -324,8 +341,8 @@
         private Label lblSelectedID;
         private Label label1;
         private Label label2;
-        private Button button3;
-        private Button button4;
+        private Button btnRemove;
+        private Button btnSave;
         private Button btnColour;
         private Label label4;
         private Label label3;
@@ -333,5 +350,6 @@
         private TextBox txtColour;
         private TextBox txtHost;
         private ColumnHeader colColour;
+        private Button btnAdd;
     }
 }
