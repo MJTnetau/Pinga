@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Drawing.Drawing2D;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -108,7 +109,7 @@ namespace Pinga
 
 
 
-        // handlers
+        // app / form handlers
         #region context menu handlers
 
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -165,18 +166,6 @@ namespace Pinga
 
         #endregion
 
-        // utility
-        #region logging
-
-        private void Log(string msg)
-        {
-            // can write logs to a file here
-
-            // else log to screen textfield
-            txtLog.AppendText(msg + "\r\n");
-        }
-
-        #endregion
 
 
         private void MainForm_Paint(object sender, PaintEventArgs e)
@@ -212,8 +201,12 @@ namespace Pinga
             Log(selectid.ToString());
         }
 
+
+
+
         private void btnColour_Click(object sender, EventArgs e)
         {
+
             colorDialog1.Color = btnColour.BackColor;
 
             if (colorDialog1.ShowDialog() == DialogResult.OK)
@@ -222,12 +215,17 @@ namespace Pinga
                 txtColour.Text = code;
                 btnColour.BackColor = ColorTranslator.FromHtml("#" + code);
 
-                Log("ToArgb().ToString() >> " + colorDialog1.Color.ToArgb().ToString());
-                Log("& 0x00FFFFFF        >> " + (colorDialog1.Color.ToArgb() & 0x00FFFFFF).ToString());
-                Log(".ToString(\"X6\")     >> " + code);
+                int selectid = -1;
+                if (listView1.SelectedItems.Count > 0)
+                {
+                    selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+                    listView1.Items[selectid].SubItems[2].Text = code;
+                    listView1.Items[selectid].ForeColor = ColorTranslator.FromHtml("#" + code);
+                }
             }
 
-
+            // call save on the data
+            SaveAll();
 
         }
 
@@ -236,7 +234,8 @@ namespace Pinga
             SaveAll();
         }
 
-
+        ///////////////////////////////////////////////////////////////
+        /// Load / Save 
         private void LoadAll()
         {
             // Read and show each line from the file.
@@ -254,36 +253,111 @@ namespace Pinga
         {
             using (StreamWriter sw = new StreamWriter("config.txt"))
             {
-
                 for (int i = 0; i < listView1.Items.Count; i++)
                 {
                     sw.WriteLine(listView1.Items[i].Text + "," + listView1.Items[i].SubItems[1].Text + "," + listView1.Items[i].SubItems[2].Text);
                 }
             }
 
+        }
 
+
+        ///////////////////////////////////////////////////////////////
+        /// Add Remove Items
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            string[] row = { "New Entry", "127.0.0.1", "FFFFFF" };
+            var lvi = new ListViewItem(row);
+            listView1.Items.Add(lvi);
         }
 
         private void btnRemove_Click(object sender, EventArgs e)
         {
             int selectid = -1;
+
             if (listView1.SelectedItems.Count > 0)
             {
                 selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+                listView1.Items.RemoveAt(selectid);
+                SaveAll();
             }
 
-            listView1.Items.RemoveAt(selectid);
+        }
 
-            // and also save
+
+        ///////////////////////////////////////////////////////////////
+        /// Text changed events
+        private void txtColour_TextChanged(object sender, EventArgs e)
+        {
+
+            if (IsHexString(txtColour.Text))
+            {
+                Log("Match");
+                int selectid = -1;
+                if (listView1.SelectedItems.Count > 0)
+                {
+
+                    string code = txtColour.Text;
+                    btnColour.BackColor = ColorTranslator.FromHtml("#" + code);
+
+                    selectid = listView1.Items.IndexOf(listView1.SelectedItems[0]);
+                    listView1.Items[selectid].SubItems[2].Text = code;
+                    listView1.Items[selectid].ForeColor = ColorTranslator.FromHtml("#" + code);
+                }
+
+                SaveAll();
+            }
+            else
+            {
+                Log("no Match");
+                txtColour.Text = "";
+            }
+            return;
+        }
+
+        private void txtName_TextChanged(object sender, EventArgs e)
+        {
             SaveAll();
         }
 
-        private void btnAdd_Click(object sender, EventArgs e)
+        private void txtHost_TextChanged(object sender, EventArgs e)
         {
-            //listView1.Items.Add()
-            string[] row = { "aaa","bbb","ccc" };
-            var lvi = new ListViewItem(row);
-            listView1.Items.Add(lvi);
+            SaveAll();
         }
+
+
+
+        ///////////////////////////////////////////////////////////////
+        /// utility
+        #region logging
+
+        private void Log(string msg)
+        {
+            // can write logs to a file here
+
+            // else log to screen textfield
+            txtLog.AppendText(msg + "\r\n");
+        }
+
+        #endregion
+        
+
+        ///////////////////////////////////////////////////////////////
+        /// Hex and Regex helpers
+        [GeneratedRegex("^[0-9a-fA-F]*$")]
+        private static partial Regex rgxHexString();
+
+        public static bool IsHexString(string value)
+        {
+            if (!rgxHexString().IsMatch(value))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+
+
     }
 }

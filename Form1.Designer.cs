@@ -29,18 +29,19 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            ListViewItem listViewItem1 = new ListViewItem(new string[] { "Google", "google.com", "CC00CC" }, -1, Color.Empty, Color.Empty, null);
-            ListViewItem listViewItem2 = new ListViewItem(new string[] { "Router", "10.1.1.1", "FF33AA" }, -1, Color.Empty, Color.Empty, null);
-            ListViewItem listViewItem3 = new ListViewItem(new string[] { "Cisco", "cisco.com", "44FF22" }, -1);
-            ListViewItem listViewItem4 = new ListViewItem(new string[] { "PUBG", "ec2-13-239-35-240.ap-southeast-2.compute.amazonaws.com", "DD6611" }, -1);
-            ListViewItem listViewItem5 = new ListViewItem(new string[] { "BBC news", "bbc.co.uk", "C4C4C4" }, -1);
-            ListViewItem listViewItem6 = new ListViewItem(new string[] { "Localhost 127", "127.0.0.1", "FFCC11" }, -1);
-            ListViewItem listViewItem7 = new ListViewItem(new string[] { "localhost", "localhost", "4532CC" }, -1);
-            ListViewItem listViewItem8 = new ListViewItem(new string[] { "sprint ipv6", "2600::", "AAAAAA" }, -1);
-            ListViewItem listViewItem9 = new ListViewItem(new string[] { "Google DNS v6", "2001:4860:4860::8844", "FFDDDD" }, -1, Color.Empty, Color.Empty, null);
+            ListViewItem listViewItem10 = new ListViewItem(new string[] { "Google", "google.com", "CC00CC" }, -1, Color.Empty, Color.Empty, null);
+            ListViewItem listViewItem11 = new ListViewItem(new string[] { "Router", "10.1.1.1", "FF33AA" }, -1, Color.Empty, Color.Empty, null);
+            ListViewItem listViewItem12 = new ListViewItem(new string[] { "Cisco", "cisco.com", "44FF22" }, -1);
+            ListViewItem listViewItem13 = new ListViewItem(new string[] { "PUBG", "ec2-13-239-35-240.ap-southeast-2.compute.amazonaws.com", "DD6611" }, -1);
+            ListViewItem listViewItem14 = new ListViewItem(new string[] { "BBC news", "bbc.co.uk", "C4C4C4" }, -1);
+            ListViewItem listViewItem15 = new ListViewItem(new string[] { "Localhost 127", "127.0.0.1", "FFCC11" }, -1);
+            ListViewItem listViewItem16 = new ListViewItem(new string[] { "localhost", "localhost", "4532CC" }, -1);
+            ListViewItem listViewItem17 = new ListViewItem(new string[] { "sprint ipv6", "2600::", "AAAAAA" }, -1);
+            ListViewItem listViewItem18 = new ListViewItem(new string[] { "Google DNS v6", "2001:4860:4860::8844", "FFDDDD" }, -1, Color.Empty, Color.Empty, null);
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             button1 = new Button();
             panel1 = new Panel();
+            btnAdd = new Button();
             txtColour = new TextBox();
             txtHost = new TextBox();
             txtName = new TextBox();
@@ -61,7 +62,7 @@
             exitToolStripMenuItem = new ToolStripMenuItem();
             colorDialog1 = new ColorDialog();
             colColour = new ColumnHeader();
-            btnAdd = new Button();
+            maskedTextBox1 = new MaskedTextBox();
             panel1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
             SuspendLayout();
@@ -80,6 +81,7 @@
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(64, 64, 64);
+            panel1.Controls.Add(maskedTextBox1);
             panel1.Controls.Add(btnAdd);
             panel1.Controls.Add(txtColour);
             panel1.Controls.Add(txtHost);
@@ -101,32 +103,54 @@
             panel1.Size = new Size(350, 532);
             panel1.TabIndex = 1;
             // 
+            // btnAdd
+            // 
+            btnAdd.BackColor = Color.Silver;
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.ForeColor = Color.Black;
+            btnAdd.Location = new Point(38, 327);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Size = new Size(63, 26);
+            btnAdd.TabIndex = 17;
+            btnAdd.Text = "Add";
+            btnAdd.UseVisualStyleBackColor = false;
+            btnAdd.Click += btnAdd_Click;
+            // 
             // txtColour
             // 
-            txtColour.BackColor = Color.Gray;
+            txtColour.BackColor = Color.FromArgb(48, 48, 48);
             txtColour.BorderStyle = BorderStyle.None;
+            txtColour.CharacterCasing = CharacterCasing.Upper;
+            txtColour.ForeColor = Color.White;
             txtColour.Location = new Point(76, 240);
+            txtColour.MaxLength = 6;
             txtColour.Name = "txtColour";
             txtColour.Size = new Size(131, 16);
             txtColour.TabIndex = 16;
+            txtColour.TextChanged += txtColour_TextChanged;
             // 
             // txtHost
             // 
-            txtHost.BackColor = Color.Gray;
+            txtHost.BackColor = Color.FromArgb(48, 48, 48);
             txtHost.BorderStyle = BorderStyle.None;
+            txtHost.ForeColor = Color.White;
             txtHost.Location = new Point(52, 284);
+            txtHost.Margin = new Padding(5);
             txtHost.Name = "txtHost";
             txtHost.Size = new Size(285, 16);
             txtHost.TabIndex = 15;
+            txtHost.TextChanged += txtHost_TextChanged;
             // 
             // txtName
             // 
-            txtName.BackColor = Color.Gray;
+            txtName.BackColor = Color.FromArgb(48, 48, 48);
             txtName.BorderStyle = BorderStyle.None;
+            txtName.ForeColor = Color.White;
             txtName.Location = new Point(52, 262);
             txtName.Name = "txtName";
             txtName.Size = new Size(285, 16);
             txtName.TabIndex = 14;
+            txtName.TextChanged += txtName_TextChanged;
             // 
             // label4
             // 
@@ -163,7 +187,7 @@
             btnSave.BackColor = Color.Silver;
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.ForeColor = Color.Black;
-            btnSave.Location = new Point(283, 208);
+            btnSave.Location = new Point(272, 230);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(63, 26);
             btnSave.TabIndex = 10;
@@ -213,13 +237,13 @@
             // 
             // listView1
             // 
-            listView1.BackColor = Color.Gray;
+            listView1.BackColor = Color.FromArgb(64, 64, 64);
             listView1.BorderStyle = BorderStyle.None;
             listView1.Columns.AddRange(new ColumnHeader[] { colTarget, colHost });
             listView1.ForeColor = Color.White;
             listView1.FullRowSelect = true;
             listView1.HeaderStyle = ColumnHeaderStyle.None;
-            listView1.Items.AddRange(new ListViewItem[] { listViewItem1, listViewItem2, listViewItem3, listViewItem4, listViewItem5, listViewItem6, listViewItem7, listViewItem8, listViewItem9 });
+            listView1.Items.AddRange(new ListViewItem[] { listViewItem10, listViewItem11, listViewItem12, listViewItem13, listViewItem14, listViewItem15, listViewItem16, listViewItem17, listViewItem18 });
             listView1.Location = new Point(0, 0);
             listView1.Margin = new Padding(2);
             listView1.MultiSelect = false;
@@ -289,18 +313,14 @@
             colColour.Text = "";
             colColour.Width = 100;
             // 
-            // btnAdd
+            // maskedTextBox1
             // 
-            btnAdd.BackColor = Color.Silver;
-            btnAdd.FlatStyle = FlatStyle.Flat;
-            btnAdd.ForeColor = Color.Black;
-            btnAdd.Location = new Point(38, 327);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(63, 26);
-            btnAdd.TabIndex = 17;
-            btnAdd.Text = "Add";
-            btnAdd.UseVisualStyleBackColor = false;
-            btnAdd.Click += btnAdd_Click;
+            maskedTextBox1.Location = new Point(238, 329);
+            maskedTextBox1.Mask = "[0-9A-F]*";
+            maskedTextBox1.Name = "maskedTextBox1";
+            maskedTextBox1.RejectInputOnFirstFailure = true;
+            maskedTextBox1.Size = new Size(100, 23);
+            maskedTextBox1.TabIndex = 18;
             // 
             // MainForm
             // 
@@ -351,5 +371,6 @@
         private TextBox txtHost;
         private ColumnHeader colColour;
         private Button btnAdd;
+        private MaskedTextBox maskedTextBox1;
     }
 }
