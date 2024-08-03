@@ -65,7 +65,6 @@
             colorDialog = new ColorDialog();
             colColour = new ColumnHeader();
             btnDump = new Button();
-            btnPings = new Button();
             panelSettings.SuspendLayout();
             tabControl.SuspendLayout();
             tabTarget.SuspendLayout();
@@ -471,24 +470,12 @@
             btnDump.UseVisualStyleBackColor = true;
             btnDump.Click += btnDump_Click;
             // 
-            // btnPings
-            // 
-            btnPings.ForeColor = Color.Black;
-            btnPings.Location = new Point(220, 12);
-            btnPings.Name = "btnPings";
-            btnPings.Size = new Size(75, 23);
-            btnPings.TabIndex = 22;
-            btnPings.Text = "pings";
-            btnPings.UseVisualStyleBackColor = true;
-            btnPings.Click += btnPings_Click;
-            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(32, 32, 32);
             ClientSize = new Size(1123, 580);
-            Controls.Add(btnPings);
             Controls.Add(btnDump);
             Controls.Add(panelSettings);
             Controls.Add(btnTogglePanel);
@@ -555,6 +542,5 @@
         private Label label5;
         private Label lblSelectedTag;
         private Button btnDump;
-        private Button btnPings;
     }
 }

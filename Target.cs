@@ -1,6 +1,8 @@
-﻿using System;
+﻿using Microsoft.VisualBasic.Logging;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -18,8 +20,10 @@ namespace Pinga
         private string _hostname;
         private string _colour;
 
-        private ArrayList results;          // the latest set of results
-        private List<Ping> pingsList;       // a list of pending pings 
+        private ArrayList _results;          // the latest set of results
+        private List<Ping> _pingsList;       // a list of pending pings 
+
+        private double _average = 0.0;
 
         public Target(int id, string name,string hostname, string colour) 
         {
@@ -28,8 +32,8 @@ namespace Pinga
             _hostname = hostname;
             _colour = colour;
 
-            results = [];
-            pingsList = [];
+            _results = [];
+            _pingsList = [];
 
         }
 
@@ -37,6 +41,21 @@ namespace Pinga
         public string name { set { _name = value; } get { return _name; } }
         public string hostname { set { _hostname = value; } get { return _hostname; } }
         public string colour { set { _colour = value; } get { return _colour; } }
+        public double average { get { return _average; } }
+        public ArrayList results { get { return _results; } }
+
+        public Task AddResult(int pingresult)
+        {
+            _results.Add(pingresult);
+            //Debug.WriteLine(_name + " results: "+_results.Count.ToString());
+
+            _average = pingresult;
+
+            return Task.CompletedTask;
+        }
+
+
+
 
         public override string ToString()
         {

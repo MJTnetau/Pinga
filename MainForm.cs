@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
@@ -20,6 +21,8 @@ namespace Pinga
         Pen currPen;
         SolidBrush currBrush;
 
+        private int offsetX = 10;
+        private int offsetY = 10;
 
         // ping stuff
         //private List<Task> pingTasks = new();
@@ -29,11 +32,19 @@ namespace Pinga
         // a manager of all the pings and their data
         private List<Target> targets = [];
 
+        private PeriodicTimer timer;
+
+
 
         // entry point
         public MainForm()
         {
             InitializeComponent();
+
+            // this sets the double buffer properly and stops flickering
+            SetStyle(ControlStyles.DoubleBuffer | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint, true);
+            UpdateStyles();
+
             Log("MJT - Pinga Application");
         }
 
@@ -42,16 +53,26 @@ namespace Pinga
         {
             Log("main form load");
 
+            BufferedGraphicsContext myCon = new BufferedGraphicsContext();
+
             // do some init stuff
             InitTargets();
             InitGraphArea();
 
-            // start looping
-            StartLoopAsync();
+            StartTimer(100);
 
+        }
 
-            // at least call it once
-            OnLoop();
+        private async void StartTimer(int time)
+        {
+            TimeSpan timeSpan = TimeSpan.FromMilliseconds(time);
+
+            timer = new PeriodicTimer(timeSpan);
+
+            while (await timer.WaitForNextTickAsync())
+            {
+                await OnTimer();
+            }
         }
 
         private void InitTargets()
@@ -81,25 +102,24 @@ namespace Pinga
 
             // For Pretty mode
             graphDrawingArea.SmoothingMode = SmoothingMode.AntiAlias;
+            graphDrawingArea.CompositingQuality = CompositingQuality.HighQuality;
             graphDrawingArea.Clear(Color.Black);
         }
 
 
-        private async Task StartLoopAsync()
+
+
+        private async Task OnTimer()
         {
+
             foreach (Target target in targets)
             {
                 Ping p = new Ping();
                 var reply = await p.SendPingAsync(target.hostname);
-                Log("pinging " + target.hostname + "  " + reply.Status.ToString() + " " + reply.RoundtripTime);
-
+                await target.AddResult((int)reply.RoundtripTime);
+                //Log("pinging " + target.hostname + "  " + reply.Status.ToString() + " " + reply.RoundtripTime);
             }
-        }
 
-
-
-        private void OnLoop()
-        {
             // draw graph
             DrawGraphs();
             this.Invalidate();
@@ -107,17 +127,36 @@ namespace Pinga
 
         private void DrawGraphs()
         {
-            Log("inside DrawGraphs");
+            //Log("inside DrawGraphs");
 
             graphDrawingArea.Clear(Color.Black);
 
+            foreach (Target target in targets)
+            {
 
-            currCol = ColorTranslator.FromHtml("#FF0000");
+                int lastX = 0, lastY = 0;
+                int currX = 0, currY = 0;
 
-            currPen = new Pen(currCol, 1.5f);
-            currBrush = new SolidBrush(currCol);
+                currCol = ColorTranslator.FromHtml("#"+target.colour);
+                currPen = new Pen(currCol, 1.5f);
+                currBrush = new SolidBrush(currCol);
 
-            graphDrawingArea.DrawLine(currPen, 0, 0, 100, 100);
+                for (int i = 0; i < target.results.Count; i++)
+                {
+                    currX += 10;
+                    currY = (int)target.results[i];
+                    graphDrawingArea.DrawLine(currPen, lastX,lastY,currX, currY);
+                    lastX = currX;
+                    lastY = currY;
+                }
+
+
+
+                //graphDrawingArea.DrawLine(currPen, offsetX, (int)target.average + offsetY, 800+offsetX, (int)target.average+offsetY);
+            }
+
+
+
         }
 
 
@@ -226,7 +265,7 @@ namespace Pinga
                 btnRemove.Enabled = false;
             }
 
-            Log(id.ToString());
+            //Log(id.ToString());
         }
 
 
@@ -361,6 +400,8 @@ namespace Pinga
                     id = lvTargets.Items.IndexOf(lvTargets.SelectedItems[0]);
                     lvTargets.Items[id].SubItems[2].Text = code;
                     lvTargets.Items[id].ForeColor = newColour;
+
+                    targets[id].colour = code;
                 }
 
                 SaveAll();
@@ -390,8 +431,11 @@ namespace Pinga
                     id = lvTargets.Items.IndexOf(lvTargets.SelectedItems[0]);
                     lvTargets.Items[id].SubItems[2].Text = code;
                     lvTargets.Items[id].ForeColor = ColorTranslator.FromHtml("#" + code);
+
+                    targets[id].colour = code;
                 }
             }
+
 
             // call save on the data
             SaveAll();
@@ -485,9 +529,7 @@ namespace Pinga
             }
         }
 
-        private void btnPings_Click(object sender, EventArgs e)
-        {
-            StartLoopAsync();
-        }
+
+
     }
 }
