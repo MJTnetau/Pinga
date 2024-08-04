@@ -14,6 +14,7 @@ namespace Pinga
 {
     internal class Target
     {
+        private int maxPings = 400;
 
         private int _id;
         private string _name;
@@ -47,6 +48,12 @@ namespace Pinga
         public Task AddResult(int pingresult)
         {
             _results.Add(pingresult);
+            
+            if (_results.Count > maxPings)
+            {
+                _results.RemoveAt(0);
+            }
+            
             //Debug.WriteLine(_name + " results: "+_results.Count.ToString());
 
             _average = pingresult;
@@ -60,7 +67,7 @@ namespace Pinga
         public override string ToString()
         {
             //return _id + " " + _name + " " + _hostname + " " + _colour + " pingsList:" + pingsList.Count() + " results:" + results.Count;
-            return _id + " " + _name;
+            return _id + " \t" + _name + " \t\t\t\t" + average;
         }
 
 

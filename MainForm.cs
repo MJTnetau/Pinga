@@ -112,9 +112,9 @@ namespace Pinga
         private async Task OnTimer()
         {
 
-            foreach (Target target in targets)
+            foreach (Target target in targets.ToList())
             {
-                Ping p = new Ping();
+                using Ping p = new Ping();
                 var reply = await p.SendPingAsync(target.hostname);
                 await target.AddResult((int)reply.RoundtripTime);
                 //Log("pinging " + target.hostname + "  " + reply.Status.ToString() + " " + reply.RoundtripTime);
@@ -143,7 +143,7 @@ namespace Pinga
 
                 for (int i = 0; i < target.results.Count; i++)
                 {
-                    currX += 10;
+                    currX += 2;
                     currY = (int)target.results[i];
                     graphDrawingArea.DrawLine(currPen, lastX,lastY,currX, currY);
                     lastX = currX;
@@ -332,17 +332,25 @@ namespace Pinga
         /// Add Remove Items
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            int id = getId();
-            string[] row = { "New Entry", "127.0.0.1", "FFFFFF" };
+            try
+            {
+                int id = getId();
+                string[] row = { "New Entry", "127.0.0.1", "FFFFFF" };
 
-            var lvi = new ListViewItem(row);
-            lvi.Tag = id;
-            lvTargets.Items.Add(lvi);
+                var lvi = new ListViewItem(row);
+                lvi.Tag = id;
+                lvTargets.Items.Add(lvi);
 
-            Target t = new(id, "New Entry", "127.0.0.1", "FFFFFF");
-            targets.Add(t);
+                Target t = new(id, "New Entry", "127.0.0.1", "FFFFFF");
+                targets.Add(t);
 
-            SaveAll();
+                SaveAll();
+            }
+            catch (Exception ex)
+            {
+                Log(ex.ToString());
+            }
+
         }
 
         private void btnRemove_Click(object sender, EventArgs e)
@@ -523,7 +531,7 @@ namespace Pinga
         private void btnDump_Click(object sender, EventArgs e)
         {
             Log("-- Targets -------------------");
-            foreach (Target tt in targets)
+            foreach (Target tt in targets.ToList())
             {
                 Log(tt.ToString());
             }
