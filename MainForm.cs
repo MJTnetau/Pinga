@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Net.NetworkInformation;
@@ -12,17 +13,32 @@ namespace Pinga
     public partial class MainForm : Form
     {
 
+        private int offsetX = 10;
+        private int offsetY = 10;
+
+        private int pixelsPerHoriz = 20;
+        private int maxPings = 20;
+
+        private int formWidth = 1200;
+        private int formHeight = 600;
+
+        private int marginX = 10;
+        private int marginY = 10;
+
         // Graphics
         private Graphics? graphDrawingArea;
         private Bitmap? bmpDrawingArea;
 
-        Font fontVerdana = new("Verdana", 7.0f);
-        Color currCol = ColorTranslator.FromHtml("#FFFFFF");
-        Pen currPen;
-        SolidBrush currBrush;
+        Color colBackground = ColorTranslator.FromHtml("#000000");
+        Color colGridlines = ColorTranslator.FromHtml("#333333");
 
-        private int offsetX = 10;
-        private int offsetY = 10;
+        Font fontVerdana = new("Verdana", 7.0f);
+        Color colCurrent = ColorTranslator.FromHtml("#FFFFFF");
+        Pen penCurrent;
+        SolidBrush brushCurrent;
+
+        private Stopwatch swAsyncLoop;
+        private Stopwatch swAll;
 
         // ping stuff
         //private List<Task> pingTasks = new();
@@ -33,8 +49,10 @@ namespace Pinga
         private List<Target> targets = [];
 
         private PeriodicTimer timer;
+        private List<DateTime> dates = [];
 
-
+        private int selectedId = -1;
+        private bool flashSelection = true;
 
         // entry point
         public MainForm()
@@ -71,7 +89,13 @@ namespace Pinga
 
             while (await timer.WaitForNextTickAsync())
             {
-                await OnTimer();
+
+                swAsyncLoop = new Stopwatch();
+                swAsyncLoop.Start();
+                OnTimer();
+                swAsyncLoop.Stop();
+                lblDebug1.Text="swAsyncLoop: " + swAsyncLoop.Elapsed.TotalMilliseconds + "ms";
+                swAsyncLoop.Reset();
             }
         }
 
@@ -111,54 +135,161 @@ namespace Pinga
 
         private async Task OnTimer()
         {
+            int added = 0;
+            Stopwatch swForloop = new Stopwatch();
+            swForloop.Start();
 
             foreach (Target target in targets.ToList())
             {
                 using Ping p = new Ping();
                 var reply = await p.SendPingAsync(target.hostname);
+                if (reply.Status != IPStatus.Success)
+                {
+                    Log(target.name+"-"+target.hostname + " error :" + reply.Status.ToString());
+                }
                 await target.AddResult((int)reply.RoundtripTime);
+                added += (int)reply.RoundtripTime;
                 //Log("pinging " + target.hostname + "  " + reply.Status.ToString() + " " + reply.RoundtripTime);
-            }
 
-            // draw graph
+            }
+            swForloop.Stop();
+            lblDebug2.Text = "foreach:" + swForloop.Elapsed.Milliseconds + " added:" + added.ToString();
+
+            AdvanceArrays();
+
+            DrawGrid();
+
+            DrawAverages();
+
             DrawGraphs();
+
             this.Invalidate();
         }
 
+
+        private void AdvanceArrays()
+        {
+
+            DateTime dt = new DateTime();
+            dates.Add(dt);
+
+            /*if (dates.Count > 100)
+            {
+                dates.RemoveAt(0);
+
+                foreach (Target target in targets.ToList())
+                {
+                    target.RemoveResult();
+                }
+            }*/
+
+            dates.RemoveAt(0);
+
+            foreach (Target target in targets.ToList())
+            {
+                target.RemoveResult();
+            }
+ 
+
+
+
+
+        }
+
+
+        private void DrawGrid()
+        {
+            graphDrawingArea.Clear(colBackground);
+
+            colCurrent = colGridlines;
+            penCurrent = new Pen(colCurrent, 1.0f);
+            brushCurrent = new SolidBrush(colCurrent);
+
+            graphDrawingArea.DrawLine(penCurrent, 0, 0, 1100, 0);
+            graphDrawingArea.DrawLine(penCurrent, 0, 50, 1100, 50);
+            graphDrawingArea.DrawLine(penCurrent, 0, 100, 1100, 100);
+            graphDrawingArea.DrawLine(penCurrent, 0, 150, 1100, 150);
+            graphDrawingArea.DrawLine(penCurrent, 0, 200, 1100, 200);
+            graphDrawingArea.DrawLine(penCurrent, 0, 250, 1100, 250);
+            graphDrawingArea.DrawLine(penCurrent, 0, 300, 1100, 300);
+        }
+
+
         private void DrawGraphs()
         {
-            //Log("inside DrawGraphs");
-
-            graphDrawingArea.Clear(Color.Black);
-
             foreach (Target target in targets)
             {
 
                 int lastX = 0, lastY = 0;
                 int currX = 0, currY = 0;
+                
+                //colCurrent = ColorTranslator.FromHtml("#"+target.colour);
 
-                currCol = ColorTranslator.FromHtml("#"+target.colour);
-                currPen = new Pen(currCol, 1.5f);
-                currBrush = new SolidBrush(currCol);
+                if(selectedId == target.id)
+                {
+                    colCurrent = ColorTranslator.FromHtml("#FF" + target.colour);
+                    penCurrent = new Pen(colCurrent, 3.5f);
+
+                }
+                else
+                {
+                    colCurrent = ColorTranslator.FromHtml("#33" + target.colour);
+                    penCurrent = new Pen(colCurrent, 1.5f);
+                }
+
+                if (selectedId == -1)
+                {
+                    colCurrent = ColorTranslator.FromHtml("#FF" + target.colour);
+                    penCurrent = new Pen(colCurrent, 1.5f);
+                }
+
+                brushCurrent = new SolidBrush(colCurrent);
+
+                //Debug.WriteLine(target.ToString() + " count:" + target.results.Count);
 
                 for (int i = 0; i < target.results.Count; i++)
                 {
-                    currX += 2;
+                    currX += pixelsPerHoriz;
                     currY = (int)target.results[i];
-                    graphDrawingArea.DrawLine(currPen, lastX,lastY,currX, currY);
+                    if (i == 0) { lastY = currY; }
+                    graphDrawingArea.DrawLine(penCurrent, lastX,lastY,currX, currY);
                     lastX = currX;
                     lastY = currY;
                 }
+            }
+        }
 
+        private void DrawAverages()
+        {
 
+            if (chkShowAverages.Checked)
+            {
+                foreach (Target target in targets)
+                {
 
-                //graphDrawingArea.DrawLine(currPen, offsetX, (int)target.average + offsetY, 800+offsetX, (int)target.average+offsetY);
+                    int lastX = 0, lastY = 0;
+                    int currX = 0, currY = 0;
+
+                    //colCurrent = ColorTranslator.FromHtml("#" + target.colour);
+                    colCurrent = ColorTranslator.FromHtml("#66" + target.colour);
+                    penCurrent = new Pen(colCurrent, 0.75f);
+                    brushCurrent = new SolidBrush(colCurrent);
+
+                    for (int i = 0; i < target.results.Count; i++)
+                    {
+                        currX += pixelsPerHoriz;
+                        currY = (int)target.Average();
+                        if (i == 0) { lastY = currY; }
+                        graphDrawingArea.DrawLine(penCurrent, lastX, lastY, currX, currY);
+                        lastX = currX;
+                        lastY = currY;
+                    }
+                }
+
             }
 
 
-
         }
-
 
 
 
@@ -208,11 +339,16 @@ namespace Pinga
         private void MainForm_ResizeEnd(object sender, EventArgs e)
         {
             //Log("ResizeEnd");
+            formWidth = this.Width;
+            formHeight = this.Height;
+            bmpDrawingArea = new Bitmap(formWidth, formHeight);
+            graphDrawingArea = Graphics.FromImage(bmpDrawingArea);
         }
 
         private void MainForm_Resize(object sender, EventArgs e)
         {
             //Log("Resize");
+
         }
 
         #endregion
@@ -234,7 +370,7 @@ namespace Pinga
 
         private void MainForm_Paint(object sender, PaintEventArgs e)
         {
-            e.Graphics.DrawImage(bmpDrawingArea, 5, 5);
+            e.Graphics.DrawImage(bmpDrawingArea, marginX, marginY);
         }
 
 
@@ -251,6 +387,7 @@ namespace Pinga
                 txtName.Text = lvTargets.Items[id].Text;
                 txtHost.Text = lvTargets.Items[id].SubItems[1].Text;
                 lblSelectedID.Text = id.ToString();
+                selectedId = int.Parse(lvTargets.Items[id].Tag.ToString());
                 lblSelectedTag.Text = lvTargets.Items[id].Tag.ToString();
                 btnRemove.Enabled = true;
             }
@@ -258,6 +395,7 @@ namespace Pinga
             {
                 btnColour.BackColor = ColorTranslator.FromHtml("#000000");
                 lblSelectedID.Text = "";
+                selectedId = -1;
                 txtColour.Text = "";
                 txtName.Text = "";
                 txtHost.Text = "";
@@ -335,13 +473,13 @@ namespace Pinga
             try
             {
                 int id = getId();
-                string[] row = { "New Entry", "127.0.0.1", "FFFFFF" };
+                string[] row = { "1111", "1.1.1.1", "FFFDDF" };
 
                 var lvi = new ListViewItem(row);
                 lvi.Tag = id;
                 lvTargets.Items.Add(lvi);
 
-                Target t = new(id, "New Entry", "127.0.0.1", "FFFFFF");
+                Target t = new(id, "1111", "1.1.1.1", "FFDDFF");
                 targets.Add(t);
 
                 SaveAll();
@@ -534,7 +672,12 @@ namespace Pinga
             foreach (Target tt in targets.ToList())
             {
                 Log(tt.ToString());
+                Log(tt.Dump());
             }
+
+
+
+
         }
 
 

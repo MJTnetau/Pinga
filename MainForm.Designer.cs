@@ -35,6 +35,7 @@
             tabControl = new TabControl();
             tabTarget = new TabPage();
             splitContainer = new SplitContainer();
+            lblDebug1 = new Label();
             label5 = new Label();
             lblSelectedTag = new Label();
             btnAdd = new Button();
@@ -55,8 +56,7 @@
             tabSettings = new TabPage();
             domainUpDown1 = new DomainUpDown();
             comboBox1 = new ComboBox();
-            checkBox2 = new CheckBox();
-            checkBox1 = new CheckBox();
+            chkShowAverages = new CheckBox();
             tabLog = new TabPage();
             txtLog = new TextBox();
             notifyIcon = new NotifyIcon(components);
@@ -65,6 +65,7 @@
             colorDialog = new ColorDialog();
             colColour = new ColumnHeader();
             btnDump = new Button();
+            lblDebug2 = new Label();
             panelSettings.SuspendLayout();
             tabControl.SuspendLayout();
             tabTarget.SuspendLayout();
@@ -80,7 +81,7 @@
             // btnTogglePanel
             // 
             btnTogglePanel.ForeColor = Color.Black;
-            btnTogglePanel.Location = new Point(12, 12);
+            btnTogglePanel.Location = new Point(14, 545);
             btnTogglePanel.Name = "btnTogglePanel";
             btnTogglePanel.Size = new Size(32, 23);
             btnTogglePanel.TabIndex = 0;
@@ -137,6 +138,8 @@
             // splitContainer.Panel1
             // 
             splitContainer.Panel1.BackColor = Color.FromArgb(64, 64, 64);
+            splitContainer.Panel1.Controls.Add(lblDebug2);
+            splitContainer.Panel1.Controls.Add(lblDebug1);
             splitContainer.Panel1.Controls.Add(label5);
             splitContainer.Panel1.Controls.Add(lblSelectedTag);
             splitContainer.Panel1.Controls.Add(btnAdd);
@@ -162,6 +165,15 @@
             splitContainer.SplitterDistance = 142;
             splitContainer.TabIndex = 20;
             // 
+            // lblDebug1
+            // 
+            lblDebug1.AutoSize = true;
+            lblDebug1.Location = new Point(8, 113);
+            lblDebug1.Name = "lblDebug1";
+            lblDebug1.Size = new Size(17, 15);
+            lblDebug1.TabIndex = 32;
+            lblDebug1.Text = "--";
+            // 
             // label5
             // 
             label5.AutoSize = true;
@@ -185,7 +197,7 @@
             btnAdd.BackColor = Color.Silver;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.ForeColor = Color.Black;
-            btnAdd.Location = new Point(54, 86);
+            btnAdd.Location = new Point(54, 77);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(63, 26);
             btnAdd.TabIndex = 29;
@@ -265,7 +277,7 @@
             btnSave.BackColor = Color.Silver;
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.ForeColor = Color.Black;
-            btnSave.Location = new Point(294, 86);
+            btnSave.Location = new Point(294, 77);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(63, 26);
             btnSave.TabIndex = 22;
@@ -279,7 +291,7 @@
             btnRemove.Enabled = false;
             btnRemove.FlatStyle = FlatStyle.Flat;
             btnRemove.ForeColor = Color.Black;
-            btnRemove.Location = new Point(134, 86);
+            btnRemove.Location = new Point(134, 77);
             btnRemove.Name = "btnRemove";
             btnRemove.Size = new Size(63, 26);
             btnRemove.TabIndex = 21;
@@ -349,8 +361,7 @@
             tabSettings.BorderStyle = BorderStyle.FixedSingle;
             tabSettings.Controls.Add(domainUpDown1);
             tabSettings.Controls.Add(comboBox1);
-            tabSettings.Controls.Add(checkBox2);
-            tabSettings.Controls.Add(checkBox1);
+            tabSettings.Controls.Add(chkShowAverages);
             tabSettings.Location = new Point(4, 27);
             tabSettings.Name = "tabSettings";
             tabSettings.Padding = new Padding(3);
@@ -363,7 +374,7 @@
             domainUpDown1.Items.Add("Red");
             domainUpDown1.Items.Add("Green");
             domainUpDown1.Items.Add("Yellow");
-            domainUpDown1.Location = new Point(29, 142);
+            domainUpDown1.Location = new Point(69, 319);
             domainUpDown1.Name = "domainUpDown1";
             domainUpDown1.Size = new Size(120, 23);
             domainUpDown1.TabIndex = 3;
@@ -373,30 +384,20 @@
             // 
             comboBox1.FormattingEnabled = true;
             comboBox1.Items.AddRange(new object[] { "Apple", "Banana", "Pear" });
-            comboBox1.Location = new Point(28, 85);
+            comboBox1.Location = new Point(68, 262);
             comboBox1.Name = "comboBox1";
             comboBox1.Size = new Size(121, 23);
             comboBox1.TabIndex = 2;
             // 
-            // checkBox2
+            // chkShowAverages
             // 
-            checkBox2.AutoSize = true;
-            checkBox2.Location = new Point(28, 42);
-            checkBox2.Name = "checkBox2";
-            checkBox2.Size = new Size(83, 19);
-            checkBox2.TabIndex = 1;
-            checkBox2.Text = "checkBox2";
-            checkBox2.UseVisualStyleBackColor = true;
-            // 
-            // checkBox1
-            // 
-            checkBox1.AutoSize = true;
-            checkBox1.Location = new Point(28, 17);
-            checkBox1.Name = "checkBox1";
-            checkBox1.Size = new Size(83, 19);
-            checkBox1.TabIndex = 0;
-            checkBox1.Text = "checkBox1";
-            checkBox1.UseVisualStyleBackColor = true;
+            chkShowAverages.AutoSize = true;
+            chkShowAverages.Location = new Point(36, 55);
+            chkShowAverages.Name = "chkShowAverages";
+            chkShowAverages.Size = new Size(106, 19);
+            chkShowAverages.TabIndex = 0;
+            chkShowAverages.Text = "Show Averages";
+            chkShowAverages.UseVisualStyleBackColor = true;
             // 
             // tabLog
             // 
@@ -462,7 +463,7 @@
             // btnDump
             // 
             btnDump.ForeColor = Color.Black;
-            btnDump.Location = new Point(126, 12);
+            btnDump.Location = new Point(128, 545);
             btnDump.Name = "btnDump";
             btnDump.Size = new Size(75, 23);
             btnDump.TabIndex = 21;
@@ -470,11 +471,20 @@
             btnDump.UseVisualStyleBackColor = true;
             btnDump.Click += btnDump_Click;
             // 
+            // lblDebug2
+            // 
+            lblDebug2.AutoSize = true;
+            lblDebug2.Location = new Point(195, 113);
+            lblDebug2.Name = "lblDebug2";
+            lblDebug2.Size = new Size(17, 15);
+            lblDebug2.TabIndex = 33;
+            lblDebug2.Text = "--";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(32, 32, 32);
+            BackColor = Color.FromArgb(64, 48, 64);
             ClientSize = new Size(1123, 580);
             Controls.Add(btnDump);
             Controls.Add(panelSettings);
@@ -537,10 +547,11 @@
         private TabPage tabSettings;
         private DomainUpDown domainUpDown1;
         private ComboBox comboBox1;
-        private CheckBox checkBox2;
-        private CheckBox checkBox1;
+        private CheckBox chkShowAverages;
         private Label label5;
         private Label lblSelectedTag;
         private Button btnDump;
+        private Label lblDebug1;
+        private Label lblDebug2;
     }
 }

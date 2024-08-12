@@ -14,14 +14,15 @@ namespace Pinga
 {
     internal class Target
     {
-        private int maxPings = 400;
+        private int maxPings = 20;
+        private int runningTotal = 0;
 
         private int _id;
         private string _name;
         private string _hostname;
         private string _colour;
 
-        private ArrayList _results;          // the latest set of results
+        private List<int> _results;          // the latest set of results
         private List<Ping> _pingsList;       // a list of pending pings 
 
         private double _average = 0.0;
@@ -36,6 +37,9 @@ namespace Pinga
             _results = [];
             _pingsList = [];
 
+            for (int i = 0; i < maxPings; i++) {
+                _results.Add(-1);
+            }
         }
 
         public int id { get { return _id; } }
@@ -43,32 +47,90 @@ namespace Pinga
         public string hostname { set { _hostname = value; } get { return _hostname; } }
         public string colour { set { _colour = value; } get { return _colour; } }
         public double average { get { return _average; } }
-        public ArrayList results { get { return _results; } }
+        public List<int> results { get { return _results; } }
 
         public Task AddResult(int pingresult)
         {
             _results.Add(pingresult);
-            
-            if (_results.Count > maxPings)
-            {
-                _results.RemoveAt(0);
-            }
-            
-            //Debug.WriteLine(_name + " results: "+_results.Count.ToString());
-
-            _average = pingresult;
+            runningTotal += pingresult;
+            _average = runningTotal/_results.Count;
 
             return Task.CompletedTask;
         }
 
+        public Task RemoveResult()
+        {
+
+                runningTotal -= (int)_results[0];
+                _results.RemoveAt(0);
+                _average = runningTotal / _results.Count;
 
 
+            /*
+            if (_results.Count > maxPings)
+            {
+                runningTotal -= (int)_results[0];
+                _results.RemoveAt(0);
+                _average = runningTotal / _results.Count;
+            }*/
+            return Task.CompletedTask; 
+        }
+
+        public double Average() { return _average; }
 
         public override string ToString()
         {
             //return _id + " " + _name + " " + _hostname + " " + _colour + " pingsList:" + pingsList.Count() + " results:" + results.Count;
             return _id + " \t" + _name + " \t\t\t\t" + average;
         }
+
+        public string Dump()
+        {
+            StringBuilder sb = new StringBuilder();
+
+            int thePing = 0;
+            int rowcount = 0;
+
+            for (int i = 0; i < _results.Count; i++)
+            {
+                thePing = (int)_results[i];
+
+                if (thePing < 0)
+                {
+                    sb.Append("??? ");
+                }
+                if (thePing == 0)
+                {
+                    sb.Append("  " + _results[i].ToString() + " ");
+                }
+                if (thePing > 0 && thePing <10)
+                {
+                    sb.Append("  " + _results[i].ToString() + " ");
+                }
+                if (thePing > 10 && thePing < 100)
+                {
+                    sb.Append(" " + _results[i].ToString() + " ");
+                }
+                if (thePing > 100 && thePing < 1000)
+                {
+                    sb.Append("" + _results[i].ToString() + " ");
+                }
+
+                //sb.Append(_results[i].ToString() + " ");
+
+                rowcount++;
+                if (rowcount == 10)
+                {
+                    sb.Append("\r\n");
+                    rowcount = 0;
+                }
+            }
+
+            return sb.ToString();
+
+        }
+
+
 
 
 
