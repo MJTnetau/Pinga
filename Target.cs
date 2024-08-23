@@ -14,8 +14,8 @@ namespace Pinga
 {
     internal class Target
     {
-        private int maxPings = 20;
-        private int runningTotal = 0;
+        private int maxPings = 50;
+
 
         private int _id;
         private string _name;
@@ -25,7 +25,19 @@ namespace Pinga
         private List<int> _results;          // the latest set of results
         private List<Ping> _pingsList;       // a list of pending pings 
 
+
+        private int _totalSent = 0;
+        private int _totalSuccess = 0;
+        private int _totalFailure = 0;
+
+        private int _totalSuccessTime = 0;
+
         private double _average = 0.0;
+
+        private int runningTotal = 0;
+
+        private int firstItem = 0;
+
 
         public Target(int id, string name,string hostname, string colour) 
         {
@@ -107,11 +119,11 @@ namespace Pinga
                 {
                     sb.Append("  " + _results[i].ToString() + " ");
                 }
-                if (thePing > 10 && thePing < 100)
+                if (thePing >= 10 && thePing < 100)
                 {
                     sb.Append(" " + _results[i].ToString() + " ");
                 }
-                if (thePing > 100 && thePing < 1000)
+                if (thePing >= 100 && thePing < 1000)
                 {
                     sb.Append("" + _results[i].ToString() + " ");
                 }
@@ -130,9 +142,15 @@ namespace Pinga
 
         }
 
+        public int Count()
+        {
+            return _results.Count; 
+        }
 
-
-
+        public string CountAsString()
+        {
+            return _name + " \t\t" + _results.Count;
+        }
 
 
     }

@@ -16,14 +16,16 @@ namespace Pinga
         private int offsetX = 10;
         private int offsetY = 10;
 
-        private int pixelsPerHoriz = 20;
-        private int maxPings = 20;
+        private int pixelsPerHoriz = 5;
+        //private int maxPings = 20;
 
         private int formWidth = 1200;
         private int formHeight = 600;
 
         private int marginX = 10;
         private int marginY = 10;
+
+        private double scaleY = 1;
 
         // Graphics
         private Graphics? graphDrawingArea;
@@ -39,6 +41,7 @@ namespace Pinga
 
         private Stopwatch swAsyncLoop;
         private Stopwatch swAll;
+        private int saveCount = 0;
 
         // ping stuff
         //private List<Task> pingTasks = new();
@@ -49,6 +52,7 @@ namespace Pinga
         private List<Target> targets = [];
 
         private PeriodicTimer timer;
+        private int timerLength = 20;
         private List<DateTime> dates = [];
 
         private int selectedId = -1;
@@ -71,13 +75,13 @@ namespace Pinga
         {
             Log("main form load");
 
-            BufferedGraphicsContext myCon = new BufferedGraphicsContext();
+            BufferedGraphicsContext ctxBuffGraphics = new BufferedGraphicsContext();
 
             // do some init stuff
             InitTargets();
             InitGraphArea();
 
-            StartTimer(100);
+            StartTimer(timerLength);
 
         }
 
@@ -94,7 +98,7 @@ namespace Pinga
                 swAsyncLoop.Start();
                 OnTimer();
                 swAsyncLoop.Stop();
-                lblDebug1.Text="swAsyncLoop: " + swAsyncLoop.Elapsed.TotalMilliseconds + "ms";
+                lblDebug1.Text = "swAsyncLoop: " + swAsyncLoop.Elapsed.TotalMilliseconds + "ms";
                 swAsyncLoop.Reset();
             }
         }
@@ -145,7 +149,7 @@ namespace Pinga
                 var reply = await p.SendPingAsync(target.hostname);
                 if (reply.Status != IPStatus.Success)
                 {
-                    Log(target.name+"-"+target.hostname + " error :" + reply.Status.ToString());
+                    Log(target.name + "-" + target.hostname + " error :" + reply.Status.ToString());
                 }
                 await target.AddResult((int)reply.RoundtripTime);
                 added += (int)reply.RoundtripTime;
@@ -189,10 +193,6 @@ namespace Pinga
             {
                 target.RemoveResult();
             }
- 
-
-
-
 
         }
 
@@ -206,12 +206,12 @@ namespace Pinga
             brushCurrent = new SolidBrush(colCurrent);
 
             graphDrawingArea.DrawLine(penCurrent, 0, 0, 1100, 0);
-            graphDrawingArea.DrawLine(penCurrent, 0, 50, 1100, 50);
-            graphDrawingArea.DrawLine(penCurrent, 0, 100, 1100, 100);
-            graphDrawingArea.DrawLine(penCurrent, 0, 150, 1100, 150);
-            graphDrawingArea.DrawLine(penCurrent, 0, 200, 1100, 200);
-            graphDrawingArea.DrawLine(penCurrent, 0, 250, 1100, 250);
-            graphDrawingArea.DrawLine(penCurrent, 0, 300, 1100, 300);
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(50 * scaleY), 1100, (int)(50 * scaleY));
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(100 * scaleY), 1100, (int)(100 * scaleY));
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(150 * scaleY), 1100, (int)(150 * scaleY));
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(200 * scaleY), 1100, (int)(200 * scaleY));
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(250 * scaleY), 1100, (int)(250 * scaleY));
+            graphDrawingArea.DrawLine(penCurrent, 0, (int)(300 * scaleY), 1100, (int)(300 * scaleY));
         }
 
 
@@ -222,10 +222,10 @@ namespace Pinga
 
                 int lastX = 0, lastY = 0;
                 int currX = 0, currY = 0;
-                
+
                 //colCurrent = ColorTranslator.FromHtml("#"+target.colour);
 
-                if(selectedId == target.id)
+                if (selectedId == target.id)
                 {
                     colCurrent = ColorTranslator.FromHtml("#FF" + target.colour);
                     penCurrent = new Pen(colCurrent, 3.5f);
@@ -250,9 +250,9 @@ namespace Pinga
                 for (int i = 0; i < target.results.Count; i++)
                 {
                     currX += pixelsPerHoriz;
-                    currY = (int)target.results[i];
+                    currY = (int)(target.results[i] * scaleY);
                     if (i == 0) { lastY = currY; }
-                    graphDrawingArea.DrawLine(penCurrent, lastX,lastY,currX, currY);
+                    graphDrawingArea.DrawLine(penCurrent, lastX, lastY, currX, currY); // unscaled
                     lastX = currX;
                     lastY = currY;
                 }
@@ -278,7 +278,7 @@ namespace Pinga
                     for (int i = 0; i < target.results.Count; i++)
                     {
                         currX += pixelsPerHoriz;
-                        currY = (int)target.Average();
+                        currY = (int)(target.Average()*scaleY);
                         if (i == 0) { lastY = currY; }
                         graphDrawingArea.DrawLine(penCurrent, lastX, lastY, currX, currY);
                         lastX = currX;
@@ -458,6 +458,9 @@ namespace Pinga
                 }
             }
 
+            saveCount++;
+            lblSaveCount.Text = saveCount.ToString();
+
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -595,9 +598,10 @@ namespace Pinga
             {
                 id = lvTargets.Items.IndexOf(lvTargets.SelectedItems[0]);
                 lvTargets.Items[id].Text = txtName.Text;
+                SaveAll();
             }
 
-            SaveAll();
+
         }
 
         private void txtHost_TextChanged(object sender, EventArgs e)
@@ -607,10 +611,10 @@ namespace Pinga
             {
                 id = lvTargets.Items.IndexOf(lvTargets.SelectedItems[0]);
                 lvTargets.Items[id].SubItems[1].Text = txtHost.Text;
-
+                SaveAll();
 
             }
-            SaveAll();
+
 
         }
 
@@ -675,12 +679,25 @@ namespace Pinga
                 Log(tt.Dump());
             }
 
-
+            foreach (Target tt in targets.ToList())
+            {
+                Log(tt.CountAsString());
+            }
 
 
         }
 
+        private void lvTargets_ColumnClick(object sender, ColumnClickEventArgs e)
+        {
+            Log("Column Clicked " + e.Column.ToString());
+        }
 
-
+        private void trackScale_ValueChanged(object sender, EventArgs e)
+        {
+            
+            scaleY = 1.00+(trackScale.Value*.01);
+            lblScaleVal.Text = trackScale.Value + " _ " + scaleY.ToString();
+            //Log("scaleY:"+scaleY.ToString());
+        }
     }
 }

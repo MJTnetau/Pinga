@@ -35,6 +35,8 @@
             tabControl = new TabControl();
             tabTarget = new TabPage();
             splitContainer = new SplitContainer();
+            lblSaveCount = new Label();
+            lblDebug2 = new Label();
             lblDebug1 = new Label();
             label5 = new Label();
             lblSelectedTag = new Label();
@@ -53,7 +55,11 @@
             lvTargets = new ListView();
             colTarget = new ColumnHeader();
             colHost = new ColumnHeader();
+            colStats = new ColumnHeader();
             tabSettings = new TabPage();
+            lblScaleVal = new Label();
+            lblTrackScale = new Label();
+            trackScale = new TrackBar();
             domainUpDown1 = new DomainUpDown();
             comboBox1 = new ComboBox();
             chkShowAverages = new CheckBox();
@@ -65,7 +71,6 @@
             colorDialog = new ColorDialog();
             colColour = new ColumnHeader();
             btnDump = new Button();
-            lblDebug2 = new Label();
             panelSettings.SuspendLayout();
             tabControl.SuspendLayout();
             tabTarget.SuspendLayout();
@@ -74,6 +79,7 @@
             splitContainer.Panel2.SuspendLayout();
             splitContainer.SuspendLayout();
             tabSettings.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackScale).BeginInit();
             tabLog.SuspendLayout();
             contextMenuStrip.SuspendLayout();
             SuspendLayout();
@@ -138,6 +144,7 @@
             // splitContainer.Panel1
             // 
             splitContainer.Panel1.BackColor = Color.FromArgb(64, 64, 64);
+            splitContainer.Panel1.Controls.Add(lblSaveCount);
             splitContainer.Panel1.Controls.Add(lblDebug2);
             splitContainer.Panel1.Controls.Add(lblDebug1);
             splitContainer.Panel1.Controls.Add(label5);
@@ -164,6 +171,24 @@
             splitContainer.Size = new Size(374, 543);
             splitContainer.SplitterDistance = 142;
             splitContainer.TabIndex = 20;
+            // 
+            // lblSaveCount
+            // 
+            lblSaveCount.AutoSize = true;
+            lblSaveCount.Location = new Point(270, 81);
+            lblSaveCount.Name = "lblSaveCount";
+            lblSaveCount.Size = new Size(17, 15);
+            lblSaveCount.TabIndex = 34;
+            lblSaveCount.Text = "--";
+            // 
+            // lblDebug2
+            // 
+            lblDebug2.AutoSize = true;
+            lblDebug2.Location = new Point(195, 113);
+            lblDebug2.Name = "lblDebug2";
+            lblDebug2.Size = new Size(17, 15);
+            lblDebug2.TabIndex = 33;
+            lblDebug2.Text = "--";
             // 
             // lblDebug1
             // 
@@ -229,7 +254,7 @@
             txtHost.Name = "txtHost";
             txtHost.Size = new Size(303, 16);
             txtHost.TabIndex = 27;
-            txtHost.Click += txtHost_TextChanged;
+            txtHost.TextChanged += txtHost_TextChanged;
             // 
             // txtName
             // 
@@ -240,7 +265,7 @@
             txtName.Name = "txtName";
             txtName.Size = new Size(303, 16);
             txtName.TabIndex = 26;
-            txtName.Click += txtName_TextChanged;
+            txtName.TextChanged += txtName_TextChanged;
             // 
             // label4
             // 
@@ -330,35 +355,43 @@
             // 
             lvTargets.BackColor = Color.FromArgb(64, 64, 64);
             lvTargets.BorderStyle = BorderStyle.None;
-            lvTargets.Columns.AddRange(new ColumnHeader[] { colTarget, colHost });
+            lvTargets.Columns.AddRange(new ColumnHeader[] { colTarget, colHost, colStats });
             lvTargets.Dock = DockStyle.Fill;
             lvTargets.ForeColor = Color.White;
             lvTargets.FullRowSelect = true;
-            lvTargets.HeaderStyle = ColumnHeaderStyle.None;
             lvTargets.Location = new Point(0, 0);
             lvTargets.MultiSelect = false;
             lvTargets.Name = "lvTargets";
             lvTargets.ShowGroups = false;
             lvTargets.Size = new Size(374, 397);
+            lvTargets.Sorting = SortOrder.Ascending;
             lvTargets.TabIndex = 3;
             lvTargets.UseCompatibleStateImageBehavior = false;
             lvTargets.View = View.Details;
+            lvTargets.ColumnClick += lvTargets_ColumnClick;
             lvTargets.SelectedIndexChanged += listViewTargets_SelectedIndexChanged;
             // 
             // colTarget
             // 
-            colTarget.Text = "Target";
+            colTarget.Text = "Target  ▼";
             colTarget.Width = 100;
             // 
             // colHost
             // 
             colHost.Text = "Host / IP";
-            colHost.Width = 190;
+            colHost.Width = 170;
+            // 
+            // colStats
+            // 
+            colStats.Text = "Min / Avg / Max";
             // 
             // tabSettings
             // 
             tabSettings.BackColor = Color.FromArgb(64, 64, 64);
             tabSettings.BorderStyle = BorderStyle.FixedSingle;
+            tabSettings.Controls.Add(lblScaleVal);
+            tabSettings.Controls.Add(lblTrackScale);
+            tabSettings.Controls.Add(trackScale);
             tabSettings.Controls.Add(domainUpDown1);
             tabSettings.Controls.Add(comboBox1);
             tabSettings.Controls.Add(chkShowAverages);
@@ -368,6 +401,36 @@
             tabSettings.Size = new Size(380, 549);
             tabSettings.TabIndex = 2;
             tabSettings.Text = "Settings";
+            // 
+            // lblScaleVal
+            // 
+            lblScaleVal.AutoSize = true;
+            lblScaleVal.Location = new Point(172, 159);
+            lblScaleVal.Name = "lblScaleVal";
+            lblScaleVal.Size = new Size(17, 15);
+            lblScaleVal.TabIndex = 6;
+            lblScaleVal.Text = "--";
+            // 
+            // lblTrackScale
+            // 
+            lblTrackScale.AutoSize = true;
+            lblTrackScale.Location = new Point(164, 111);
+            lblTrackScale.Name = "lblTrackScale";
+            lblTrackScale.Size = new Size(34, 15);
+            lblTrackScale.TabIndex = 5;
+            lblTrackScale.Text = "Scale";
+            // 
+            // trackScale
+            // 
+            trackScale.LargeChange = 10;
+            trackScale.Location = new Point(36, 129);
+            trackScale.Maximum = 900;
+            trackScale.Minimum = -90;
+            trackScale.Name = "trackScale";
+            trackScale.Size = new Size(292, 45);
+            trackScale.SmallChange = 5;
+            trackScale.TabIndex = 4;
+            trackScale.ValueChanged += trackScale_ValueChanged;
             // 
             // domainUpDown1
             // 
@@ -420,6 +483,7 @@
             txtLog.Location = new Point(3, 3);
             txtLog.Multiline = true;
             txtLog.Name = "txtLog";
+            txtLog.ScrollBars = ScrollBars.Vertical;
             txtLog.Size = new Size(374, 543);
             txtLog.TabIndex = 2;
             txtLog.TextChanged += txtLog_TextChanged;
@@ -471,15 +535,6 @@
             btnDump.UseVisualStyleBackColor = true;
             btnDump.Click += btnDump_Click;
             // 
-            // lblDebug2
-            // 
-            lblDebug2.AutoSize = true;
-            lblDebug2.Location = new Point(195, 113);
-            lblDebug2.Name = "lblDebug2";
-            lblDebug2.Size = new Size(17, 15);
-            lblDebug2.TabIndex = 33;
-            lblDebug2.Text = "--";
-            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -509,6 +564,7 @@
             splitContainer.ResumeLayout(false);
             tabSettings.ResumeLayout(false);
             tabSettings.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackScale).EndInit();
             tabLog.ResumeLayout(false);
             tabLog.PerformLayout();
             contextMenuStrip.ResumeLayout(false);
@@ -553,5 +609,10 @@
         private Button btnDump;
         private Label lblDebug1;
         private Label lblDebug2;
+        private Label lblSaveCount;
+        private ColumnHeader colStats;
+        private Label lblTrackScale;
+        private TrackBar trackScale;
+        private Label lblScaleVal;
     }
 }
