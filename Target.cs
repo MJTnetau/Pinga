@@ -1,156 +1,149 @@
-﻿using Microsoft.VisualBasic.Logging;
-using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Drawing;
 using System.Linq;
 using System.Net.NetworkInformation;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace Pinga
 {
-    internal class Target
+    public class Target
     {
-        private int maxPings = 50;
-
+        public int Id { get { return _id; } }
+        public string Name { set { _name = value; } get { return _name; } }
+        public string Hostname { set { _hostname = value; } get { return _hostname; } }
+        public string Colour { set { _colour = value; } get { return _colour; } }
 
         private int _id;
         private string _name;
         private string _hostname;
         private string _colour;
 
-        private List<int> _results;          // the latest set of results
-        private List<Ping> _pingsList;       // a list of pending pings 
+
+        // data
+        private readonly ConcurrentQueue<(DateTime Timestamp, long PingTime, long PingId)> pingResults;
+        private long queueId = 1000;
 
 
-        private int _totalSent = 0;
-        private int _totalSuccess = 0;
-        private int _totalFailure = 0;
-
-        private int _totalSuccessTime = 0;
-
-        private double _average = 0.0;
-
-        private int runningTotal = 0;
-
-        private int firstItem = 0;
+        private long totalPingTime;
+        private long totalPings;
+        private long successfulPings;
+        private long minPing = long.MaxValue;
+        private long maxPing = long.MinValue;
 
 
-        public Target(int id, string name,string hostname, string colour) 
+
+
+
+        public Target(int id, string name, string hostname, string colour)
         {
             _id = id;
             _name = name;
             _hostname = hostname;
             _colour = colour;
 
-            _results = [];
-            _pingsList = [];
+            pingResults = new ConcurrentQueue<(DateTime Timestamp, long PingTime, long PingId)>();
+        }
 
-            for (int i = 0; i < maxPings; i++) {
-                _results.Add(-1);
+
+        // Add a placeholder ping (-1) at the start of each round
+        public void AddPlaceholderPing(DateTime timestamp)
+        {
+            //Debug.WriteLine($"adding {timestamp:HH:mm:ss.fffff}");
+
+            pingResults.Enqueue((timestamp, -10, getPingQueueId()));
+
+            // Maintain a rolling queue of the latest 50 pings
+            while (pingResults.Count > 50)
+            {
+                pingResults.TryDequeue(out _);
             }
         }
 
-        public int id { get { return _id; } }
-        public string name { set { _name = value; } get { return _name; } }
-        public string hostname { set { _hostname = value; } get { return _hostname; } }
-        public string colour { set { _colour = value; } get { return _colour; } }
-        public double average { get { return _average; } }
-        public List<int> results { get { return _results; } }
-
-        public Task AddResult(int pingresult)
+        // Update the ping result after the actual ping is returned
+        public void UpdatePingResult(DateTime timestamp, long pingResult)
         {
-            _results.Add(pingresult);
-            runningTotal += pingresult;
-            _average = runningTotal/_results.Count;
-
-            return Task.CompletedTask;
-        }
-
-        public Task RemoveResult()
-        {
-
-                runningTotal -= (int)_results[0];
-                _results.RemoveAt(0);
-                _average = runningTotal / _results.Count;
-
 
             /*
-            if (_results.Count > maxPings)
+            Debug.WriteLine("----------------");
+            foreach (var res in pingResults) {
+                Debug.WriteLine(res);
+            }
+            Debug.WriteLine("----------------");
+            */
+
+            if (pingResult >= 0)
             {
-                runningTotal -= (int)_results[0];
-                _results.RemoveAt(0);
-                _average = runningTotal / _results.Count;
-            }*/
-            return Task.CompletedTask; 
-        }
-
-        public double Average() { return _average; }
-
-        public override string ToString()
-        {
-            //return _id + " " + _name + " " + _hostname + " " + _colour + " pingsList:" + pingsList.Count() + " results:" + results.Count;
-            return _id + " \t" + _name + " \t\t\t\t" + average;
-        }
-
-        public string Dump()
-        {
-            StringBuilder sb = new StringBuilder();
-
-            int thePing = 0;
-            int rowcount = 0;
-
-            for (int i = 0; i < _results.Count; i++)
-            {
-                thePing = (int)_results[i];
-
-                if (thePing < 0)
-                {
-                    sb.Append("??? ");
-                }
-                if (thePing == 0)
-                {
-                    sb.Append("  " + _results[i].ToString() + " ");
-                }
-                if (thePing > 0 && thePing <10)
-                {
-                    sb.Append("  " + _results[i].ToString() + " ");
-                }
-                if (thePing >= 10 && thePing < 100)
-                {
-                    sb.Append(" " + _results[i].ToString() + " ");
-                }
-                if (thePing >= 100 && thePing < 1000)
-                {
-                    sb.Append("" + _results[i].ToString() + " ");
-                }
-
-                //sb.Append(_results[i].ToString() + " ");
-
-                rowcount++;
-                if (rowcount == 10)
-                {
-                    sb.Append("\r\n");
-                    rowcount = 0;
-                }
+                UpdatePingStatistics(pingResult);
+                successfulPings++;
             }
 
-            return sb.ToString();
+            totalPings++; // Increment total pings (regardless of success/failure)
 
+            // Replace the placeholder ping (-1) with the actual result
+            //var newPingResults = pingResults.Where(p => p.Timestamp != timestamp).ToList();
+            //newPingResults.Add((timestamp, pingResult, -90));
+
+
+            var newPingResults = pingResults
+            .Where(p => p.Timestamp != timestamp)
+            .Append((timestamp, pingResult, pingResults.FirstOrDefault(p => p.Timestamp == timestamp).PingId))
+            .ToList();
+
+            pingResults.Clear();
+
+            foreach (var result in newPingResults)
+            {
+                pingResults.Enqueue(result);
+            }
+
+            //Console.WriteLine($"Ping result updated for {HostName}: {pingResult}ms at {timestamp}");
         }
 
-        public int Count()
+        private void UpdatePingStatistics(long pingResult)
         {
-            return _results.Count; 
+            totalPingTime += pingResult;
+
+            if (pingResult < minPing) minPing = pingResult;
+            if (pingResult > maxPing) maxPing = pingResult;
         }
 
-        public string CountAsString()
+        public long MaxPing => maxPing;
+        public long MinPing => minPing;
+
+        public double GetRollingAverage()
         {
-            return _name + " \t\t" + _results.Count;
+            var validPings = pingResults.Where(p => p.PingTime >= 0).Select(p => p.PingTime).ToList();
+            return validPings.Count != 0 ? validPings.Average() : -1;
         }
+
+        public double GetAllTimeAverage()
+        {
+            return totalPings > 0 ? (double)totalPingTime / totalPings : -1;
+        }
+
+        public (DateTime Timestamp, long PingTime, long PingId)[] GetPingResults()
+        {
+            return [.. pingResults.ToArray().OrderBy(result => result.Timestamp)];
+            //return pingResults.ToArray();
+        }
+
+
+        public long TotalPings => totalPings;
+        public long SuccessfulPings => successfulPings;
+
+        public double GetSuccessRate()
+        {
+            return totalPings > 0 ? (double)successfulPings / totalPings * 100 : 0;
+        }
+
+
+
+        long getPingQueueId()
+        {
+            return Interlocked.Increment(ref queueId); //threadsafe version of id++
+        }
+
+
 
 
     }

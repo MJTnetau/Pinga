@@ -7,7 +7,16 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>MJT64green2.ico</ApplicationIcon>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>sgKey.snk</AssemblyOriginatorKeyFile>
+    <IncludeSymbols>False</IncludeSymbols>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="OlderTarget.cs" />
+    <Compile Remove="OldPingManager.cs" />
+    <Compile Remove="OldTarget.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Include="MJT64green2.ico" />
