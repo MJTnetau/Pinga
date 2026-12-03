@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 /todo.txt
 /sgKey.snk
+/publish/
+/config.txt
+/review.md

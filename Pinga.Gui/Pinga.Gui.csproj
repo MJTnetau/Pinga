@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>PingaWin</AssemblyName>
+    <RootNamespace>Pinga.Gui</RootNamespace>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>MJT64green2.ico</ApplicationIcon>
+    <Product>Pinga</Product>
+    <Company>MJT Software</Company>
+    <Description>Discrete Windows network latency graph monitor</Description>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) MJT Software</Copyright>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="MJT64green2.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pinga.Core\Pinga.Core.csproj" />
+  </ItemGroup>
+
+</Project>
+

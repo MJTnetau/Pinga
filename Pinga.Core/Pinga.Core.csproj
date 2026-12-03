@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Pinga.Core</RootNamespace>
+    <Product>Pinga</Product>
+    <Company>MJT Software</Company>
+    <Description>Core ping engine for Pinga network latency monitor</Description>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) MJT Software</Copyright>
+    <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
+  </PropertyGroup>
+
+</Project>
+
